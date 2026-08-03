@@ -73,8 +73,9 @@ func (m *metadataEdns0) registerFuncExtractEDNS0(ctx context.Context, r *dns.Msg
 
 	for _, opt := range m.options {
 		for _, d := range opt {
+			v := extractEDNS0(o, d)
 			metadata.SetValueFunc(ctx, "metadata_edns0/"+d.name, func() string {
-				return extractEDNS0(o, d)
+				return v
 			})
 		}
 	}
@@ -84,7 +85,6 @@ func (m *metadataEdns0) registerFuncExtractEDNS0(ctx context.Context, r *dns.Msg
 
 // following function will be called ONLY when a plugin requires the value.
 func extractEDNS0(opt *dns.OPT, params *edns0Map) string {
-
 	// loop over all OPT records of the dns.Msg until find one that match params.Code
 	for _, opt := range opt.Option {
 		if opt.Option() != params.code {
