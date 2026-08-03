@@ -2,8 +2,11 @@ package metadataEdns0
 
 import (
 	"encoding/hex"
+	"net"
 	"strconv"
 	"testing"
+
+	"github.com/miekg/dns"
 )
 
 func TestNewEdns0Opt(t *testing.T) {
@@ -108,6 +111,39 @@ func TestMakeHexString(t *testing.T) {
 		if s != test.s {
 			t.Errorf("Expected string %q for test %d but got %q", test.s, i, s)
 		}
+	}
+}
+
+func TestExtractEDNS0Subnet(t *testing.T) {
+	params := &edns0Map{
+		name:     "subnet",
+		code:     dns.EDNS0SUBNET,
+		dataType: typeEDNS0IP,
+	}
+
+	opt := &dns.OPT{
+		Option: []dns.EDNS0{
+			&dns.EDNS0_SUBNET{
+				Code:          dns.EDNS0SUBNET,
+				Family:        1,
+				SourceNetmask: 24,
+				SourceScope:   0,
+				Address:       net.ParseIP("192.0.2.1").To4(),
+			},
+		},
+	}
+
+	got := extractEDNS0(opt, params)
+	want := "192.0.2.1"
+	if got != want {
+		t.Errorf("Expected %q but got %q", want, got)
+	}
+
+	// wrong dataType should not decode
+	params.dataType = typeEDNS0Hex
+	got = extractEDNS0(opt, params)
+	if got != "" {
+		t.Errorf("Expected empty string for non-IP dataType but got %q", got)
 	}
 }
 

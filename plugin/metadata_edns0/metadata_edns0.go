@@ -87,26 +87,31 @@ func extractEDNS0(opt *dns.OPT, params *edns0Map) string {
 
 	// loop over all OPT records of the dns.Msg until find one that match params.Code
 	for _, opt := range opt.Option {
-		optLocal, local := opt.(*dns.EDNS0_LOCAL)
-		if !local {
+		if opt.Option() != params.code {
 			continue
 		}
-		if optLocal.Code != params.code {
-			continue
+
+		switch e := opt.(type) {
+		case *dns.EDNS0_SUBNET:
+			if params.dataType != typeEDNS0IP {
+				return ""
+			}
+			return e.Address.String()
+		case *dns.EDNS0_LOCAL:
+			// now extract the right information based on params information and return the corresponding String
+			var value string
+			var data = e.Data
+			switch params.dataType {
+			case typeEDNS0Bytes:
+				value = string(data)
+			case typeEDNS0Hex:
+				value = parseHex(data, params)
+			case typeEDNS0IP:
+				ip := net.IP(data)
+				value = ip.String()
+			}
+			return value
 		}
-		// now extract the right information based on params information and return the corresponding String
-		var value string
-		var data = optLocal.Data
-		switch params.dataType {
-		case typeEDNS0Bytes:
-			value = string(data)
-		case typeEDNS0Hex:
-			value = parseHex(data, params)
-		case typeEDNS0IP:
-			ip := net.IP(data)
-			value = ip.String()
-		}
-		return value
 	}
 	return ""
 }

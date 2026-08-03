@@ -17,3 +17,13 @@ metadata_edns0 {
 
 The plugin currently supports the `hex`, `bytes`, and `address` format.
 So far, only 'hex' format is supported with params <length> <start> <end>.
+
+The `address` format also decodes the [EDNS0 Client Subnet](https://datatracker.ietf.org/doc/html/rfc7871) option
+(`*dns.EDNS0_SUBNET`, option code `0x8`) in addition to generic `EDNS0_LOCAL` options, returning the client address
+as a string, e.g.:
+
+~~~
+metadata_edns0 {
+      client_subnet 0x8 address
+}
+~~~
