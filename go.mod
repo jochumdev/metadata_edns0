@@ -1,4 +1,4 @@
-module github.com/coredns/metadata_edns0
+module github.com/jochumdev/metadata_edns0
 
 go 1.26.0
 
